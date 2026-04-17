@@ -1,7 +1,7 @@
 package net.broccoli.modules.levelsystem.listener;
 
 import net.broccoli.Broccoli;
-import net.broccoli.modules.levelsystem.utils.CrumbData;
+import net.broccoli.modules.levelsystem.LevelSystem;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.buttons.Button;
@@ -15,7 +15,7 @@ import java.awt.*;
 public class StringSelect extends ListenerAdapter {
 
 
-    private CrumbData crumbData = new CrumbData();
+    private LevelSystem levelSystem = new LevelSystem();
 
     @Override
     public void onStringSelectInteraction(@NonNull StringSelectInteractionEvent event) {
@@ -26,7 +26,12 @@ public class StringSelect extends ListenerAdapter {
         for(SelectOption option : event.getSelectedOptions()) {
             switch (option.getValue()) {
                 case "red": case "blue": case "green": case "purple": case "black": case "pink":
-                    if(!(crumbData.getCrumbs(event.getUser().getId()) >= 300L)) {
+                    if(levelSystem.getCrumbs(event.getMember().getId()) == null) {
+                        levelSystem.insertMemberCrumble(event.getMember().getId());
+                        event.reply("Du hast leider nicht genügend Krümel, um dir was zu kaufen!").setEphemeral(true).queue();
+                        return;
+                    }
+                    if(!(levelSystem.getCrumbs(event.getUser().getId()) >= 300L)) {
                         event.reply("Du hast leider nicht genügend Krümel, um dir was zu kaufen!").setEphemeral(true).queue();
                         return;
                     }

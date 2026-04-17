@@ -9,10 +9,16 @@ public class MessageReceived extends ListenerAdapter {
 
     @Override
     public void onMessageReceived(@NonNull MessageReceivedEvent event) {
-        if(LevelSystem.user_crumbles.contains(event.getMember())) {
+        if(LevelSystem.getCrumbledUsers().contains(event.getMember())) {
             return;
         }
 
-        LevelSystem.user_crumbles.add(event.getMember());
+        if(event.getAuthor().isBot()) return;
+
+        LevelSystem.getCrumbledUsers().add(event.getMember());
+
+        if(event.getMessage().getContentRaw().equalsIgnoreCase("danke bot")) {
+            event.getMessage().reply("Jo Brudi kein Ding!").queue();
+        }
     }
 }

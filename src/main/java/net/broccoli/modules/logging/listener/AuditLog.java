@@ -15,13 +15,14 @@ public class AuditLog extends ListenerAdapter {
     public void onGuildAuditLogEntryCreate(@NonNull GuildAuditLogEntryCreateEvent event) {
         switch (event.getEntry().getType()) {
             case BAN: case KICK: case UNBAN:
-                Member member = event.getGuild().retrieveMemberById(event.getEntry().getTargetId()).complete();
+                event.getGuild().retrieveMemberById(event.getEntry().getTargetId()).useCache(false).queue(member -> {
+                    if(member == null) return;
 
-                event.getGuild().getTextChannelById("1477376456895234160").sendMessageEmbeds(
-                        new EmbedBuilder().setColor(Color.decode(Broccoli.ColorCode)).setTitle(event.getEntry().getUser().getName() + "hat eine Aktion ausgeführt: " + event.getEntry().getType().toString())
-                                .setDescription("Betroffene User*in: " + member.getEffectiveName() + "\nGrund: \n```text " + event.getEntry().getReason() + "```").build()
-                ).queue();
-
+                    event.getGuild().getTextChannelById("1477376456895234160").sendMessageEmbeds(
+                            new EmbedBuilder().setColor(Color.decode(Broccoli.ColorCode)).setTitle(event.getEntry().getUser().getName() + "hat eine Aktion ausgeführt: " + event.getEntry().getType().toString())
+                                    .setDescription("Betroffene User*in: " + member.getEffectiveName() + "\nGrund: \n```text " + event.getEntry().getReason() + "```").build()
+                    ).complete();
+                });
                 break;
         }
     }

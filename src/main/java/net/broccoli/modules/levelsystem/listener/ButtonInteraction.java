@@ -1,6 +1,6 @@
 package net.broccoli.modules.levelsystem.listener;
 
-import net.broccoli.modules.levelsystem.utils.CrumbData;
+import net.broccoli.modules.levelsystem.LevelSystem;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
@@ -18,7 +18,7 @@ public class ButtonInteraction extends ListenerAdapter {
     private String black = "1477361463814394079";
     private String pink = "1477361495011627048";
 
-    private CrumbData crumbData = new CrumbData();
+    private LevelSystem levelSystem = new LevelSystem();
 
     @Override
     public void onButtonInteraction(@NonNull ButtonInteractionEvent event) {
@@ -32,7 +32,7 @@ public class ButtonInteraction extends ListenerAdapter {
                 }
                 event.getGuild().addRoleToMember(event.getUser(), event.getGuild().getRoleById(red)).
                         and(event.reply("Du hast dir erfolgreich das Item gekauft!").setEphemeral(true)).queue();
-                crumbData.updateCrumbles(event.getUser().getId(), crumbData.getCrumbs(event.getUser().getId()) - 300);
+                levelSystem.updateCrumbles(event.getUser().getId(), levelSystem.getCrumbs(event.getUser().getId()) - 300);
 
                 break;
             case "buy_blue":
@@ -42,7 +42,7 @@ public class ButtonInteraction extends ListenerAdapter {
                 }
                 event.getGuild().addRoleToMember(event.getUser(), event.getGuild().getRoleById(blue)).
                         and(event.reply("Du hast dir erfolgreich das Item gekauft!").setEphemeral(true)).queue();
-                crumbData.updateCrumbles(event.getUser().getId(), crumbData.getCrumbs(event.getUser().getId()) - 300);
+                levelSystem.updateCrumbles(event.getUser().getId(), levelSystem.getCrumbs(event.getUser().getId()) - 300);
 
                 break;
             case "buy_green":
@@ -52,7 +52,7 @@ public class ButtonInteraction extends ListenerAdapter {
                 }
                 event.getGuild().addRoleToMember(event.getUser(), event.getGuild().getRoleById(green)).
                         and(event.reply("Du hast dir erfolgreich das Item gekauft!").setEphemeral(true)).queue();
-                crumbData.updateCrumbles(event.getUser().getId(), crumbData.getCrumbs(event.getUser().getId()) - 300);
+                levelSystem.updateCrumbles(event.getUser().getId(), levelSystem.getCrumbs(event.getUser().getId()) - 300);
 
                 break;
             case "buy_purple":
@@ -62,7 +62,7 @@ public class ButtonInteraction extends ListenerAdapter {
                 }
                 event.getGuild().addRoleToMember(event.getUser(), event.getGuild().getRoleById(purple)).
                         and(event.reply("Du hast dir erfolgreich das Item gekauft!").setEphemeral(true)).queue();
-                crumbData.updateCrumbles(event.getUser().getId(), crumbData.getCrumbs(event.getUser().getId()) - 300);
+                levelSystem.updateCrumbles(event.getUser().getId(), levelSystem.getCrumbs(event.getUser().getId()) - 300);
 
                 break;
             case "buy_black":
@@ -72,7 +72,7 @@ public class ButtonInteraction extends ListenerAdapter {
                 }
                 event.getGuild().addRoleToMember(event.getUser(), event.getGuild().getRoleById(black)).
                         and(event.reply("Du hast dir erfolgreich das Item gekauft!").setEphemeral(true)).queue();
-                crumbData.updateCrumbles(event.getUser().getId(), crumbData.getCrumbs(event.getUser().getId()) - 300);
+                levelSystem.updateCrumbles(event.getUser().getId(), levelSystem.getCrumbs(event.getUser().getId()) - 300);
 
                 break;
             case "buy_pink":
@@ -82,7 +82,7 @@ public class ButtonInteraction extends ListenerAdapter {
                 }
                 event.getGuild().addRoleToMember(event.getUser(), event.getGuild().getRoleById(pink)).
                         and(event.reply("Du hast dir erfolgreich das Item gekauft!").setEphemeral(true)).queue();
-                crumbData.updateCrumbles(event.getUser().getId(), crumbData.getCrumbs(event.getUser().getId()) - 300);
+                levelSystem.updateCrumbles(event.getUser().getId(), levelSystem.getCrumbs(event.getUser().getId()) - 300);
 
                 break;
         }

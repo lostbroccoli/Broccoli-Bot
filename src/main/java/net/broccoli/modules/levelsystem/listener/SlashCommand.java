@@ -2,7 +2,7 @@ package net.broccoli.modules.levelsystem.listener;
 
 import net.broccoli.Broccoli;
 import net.broccoli.modules.levelsystem.LevelSystem;
-import net.broccoli.modules.levelsystem.utils.CrumbData;
+import net.broccoli.modules.mysql.BroccoliData;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.selections.StringSelectMenu;
@@ -18,7 +18,6 @@ import java.util.List;
 
 public class SlashCommand extends ListenerAdapter {
 
-    private CrumbData crumbData = new CrumbData();
     private LevelSystem levelSystem = new LevelSystem();
 
     @Override
@@ -37,21 +36,25 @@ public class SlashCommand extends ListenerAdapter {
                         b.setColor(Color.decode(Broccoli.ColorCode));
 
                         event.replyEmbeds(b.build()).addComponents(ActionRow.of(StringSelectMenu.create("buy_item").setMaxValues(1)
-                                .addOption("Rot", "red", "Kaufe dir rote Farbe für deinen Namen!")
-                                .addOption("Blau", "blue", "Kaufe dir blaue Farbe für deinen Namen!")
-                                .addOption("Grün", "green", "Kaufe dir grüne Farbe für deinen Namen!")
-                                .addOption("Lila", "purple", "Kaufe dir lila Farbe für deinen Namen!")
-                                .addOption("Schwarz", "black", "Kaufe dir schwarze Farbe für deinen Namen!")
-                                .addOption("Pink", "pink", "Kaufe dir pinke Farbe für deinen Namen!").build())).setEphemeral(true).queue();
+                                .addOption("Rot | 300 Krümel", "red", "Kaufe dir rote Farbe für deinen Namen!")
+                                .addOption("Blau | 300 Krümel", "blue", "Kaufe dir blaue Farbe für deinen Namen!")
+                                .addOption("Grün | 300 Krümel", "green", "Kaufe dir grüne Farbe für deinen Namen!")
+                                .addOption("Lila | 300 Krümel", "purple", "Kaufe dir lila Farbe für deinen Namen!")
+                                .addOption("Schwarz | 300 Krümel", "black", "Kaufe dir schwarze Farbe für deinen Namen!")
+                                .addOption("Pink | 300 Krümel", "pink", "Kaufe dir pinke Farbe für deinen Namen!").build())).setEphemeral(true).queue();
                         break;
 
                     case "set":
-                        crumbData.updateCrumbles(event.getOption("user").getAsUser().getId(), event.getOption("count").getAsInt());
-                        event.reply("Der User " + event.getOption("user").getAsUser().getName() + " hat jetzt " + crumbData.getCrumbs(event.getOption("user").getAsUser().getId()) + " Krümel!").setEphemeral(true).queue();
+                        if(!hasRole(event.getMember(), event.getGuild().getRoleById("1473418335512432661"))) {
+                            event.reply("Nur Teammitglieder*innen können diesen Command verwenden!").queue();
+                            return;
+                        }
+                        levelSystem.updateCrumbles(event.getOption("user").getAsUser().getId(), event.getOption("count").getAsInt());
+                        event.reply("Der User " + event.getOption("user").getAsUser().getName() + " hat jetzt " + levelSystem.getCrumbs(event.getOption("user").getAsUser().getId()) + " Krümel!").setEphemeral(true).queue();
                         break;
 
                     case "show":
-                        event.reply("Der User " + event.getOption("user").getAsUser().getName() + " hat " + crumbData.getCrumbs(event.getOption("user").getAsUser().getId()) + " Krümel!").setEphemeral(true).queue();
+                        event.reply("Der User " + event.getOption("user").getAsUser().getName() + " hat " + levelSystem.getCrumbs(event.getOption("user").getAsUser().getId()) + " Krümel!").setEphemeral(true).queue();
                         break;
                 }
                 break;
