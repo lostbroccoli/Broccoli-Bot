@@ -1,24 +1,22 @@
 package net.broccoli.modules.levelsystem.listener;
 
-import net.broccoli.modules.levelsystem.LevelSystem;
+import net.broccoli.modules.levelsystem.LevelSystemManager;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import org.jspecify.annotations.NonNull;
 
 public class MessageReceived extends ListenerAdapter {
 
+    private LevelSystemManager levelSystemManager = new LevelSystemManager();
+
     @Override
     public void onMessageReceived(@NonNull MessageReceivedEvent event) {
-        if(LevelSystem.getCrumbledUsers().contains(event.getMember())) {
+        if(event.getAuthor().isBot()) return;
+        if(LevelSystemManager.getCrumbledUsers().contains(levelSystemManager.getCrumbledUser(event.getGuild().getId(), event.getMember().getId()))) {
             return;
         }
 
-        if(event.getAuthor().isBot()) return;
+        LevelSystemManager.getCrumbledUsers().add(levelSystemManager.getCrumbledUser(event.getGuild().getId(), event.getMember().getId()));
 
-        LevelSystem.getCrumbledUsers().add(event.getMember());
-
-        if(event.getMessage().getContentRaw().equalsIgnoreCase("danke bot")) {
-            event.getMessage().reply("Jo Brudi kein Ding!").queue();
-        }
     }
 }

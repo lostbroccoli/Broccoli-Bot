@@ -12,7 +12,7 @@ public class BroccoliData {
             Class.forName("com.mysql.cj.jdbc.Driver");
             // Establish connection
             connection = DriverManager.getConnection(
-                    "jdbc:mysql://database-server:3306/crumbles?autoReconnect=true", "crumbles", "8!_@hm6zDm5e48vk"
+                    "jdbc:mysql://discordbot_database:3306/crumbles?autoReconnect=true", "crumbles", "8!_@hm6zDm5e48vk"
             );
 
         } catch (Exception e) {

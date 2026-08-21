@@ -2,8 +2,10 @@ package net.broccoli.modules.ticketmodule;
 
 import dev.omardiaa.transcript.jda.service.TranscriberClient;
 import net.broccoli.Broccoli;
+import net.broccoli.modules.mysql.BroccoliData;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.JDA;
+import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.entities.Member;
@@ -13,84 +15,95 @@ import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import org.jetbrains.annotations.NotNull;
 
 import java.awt.*;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
 
 public class TicketModule extends ListenerAdapter {
 
-    public void setup(){
-        EmbedBuilder builder = new EmbedBuilder();
-        builder.setTitle("Tickets");
-        builder.setDescription("Hier kannst du Tickets öffnen, wenn du ein Anliegen hast.");
-        builder.setColor(Color.decode(Broccoli.ColorCode));
-        builder.setFooter(TicketModuleConfig.TICKET_FOOTER.getID());
-        Broccoli.getJda().getTextChannelById(TicketModuleConfig.TICKET_SUPPORT_PANEL_CHANNEL.getID()).sendMessageEmbeds(builder.build())
-                .setComponents(ActionRow.of(Button.primary("open_ticket", "Ticket öffnen")))
-                .queue();
+    private String serverid;
+    private String colorcode;
+    private String paneltitle;
+    private String paneldesc;
+    private String panelchannel;
+    private String ticketcategory;
+    private String ticketlog;
+    private List<String> roleids;
+
+    public TicketModule(String serverid, String colorcode, String paneltitle, String paneldesc, String panelchannel, String ticketcategory, String ticketlog, List<String> roleids) {
+        this.serverid = serverid;
+        this.colorcode = colorcode;
+        this.paneltitle = paneltitle;
+        this.paneldesc = paneldesc;
+        this.panelchannel = panelchannel;
+        this.ticketcategory = ticketcategory;
+        this.ticketlog = ticketlog;
+        this.roleids = roleids;
     }
 
-    private ArrayList<String> users = new ArrayList<>();
-    private final TranscriberClient client;
-
-    public TicketModule(JDA jda) {
-        this.client = new TranscriberClient(jda);
+    public void setServerid(String serverid) {
+        this.serverid = serverid;
     }
 
-    @Override
-    public void onButtonInteraction(@NotNull ButtonInteractionEvent event) {
-
-        switch (event.getComponentId()) {
-            case "open_ticket":
-                if (users.contains(event.getUser().getId())) {
-                    event.reply("Du hast bereits ein Ticket geöffnet!").setEphemeral(true).queue();
-                    break;
-                }
-
-                users.add(event.getUser().getId());
-
-                EmbedBuilder builder = new EmbedBuilder();
-                builder.setTitle("Du hast ein Ticket geöffnet!");
-                builder.setDescription("Beschreibe dein Anliegen so detailliert wie möglich, sodass wir uns sofort darum können. Während du am Schreiben bist, wird ein Teammitglied* sich schon bald um dein Anliegen kümmern!");
-                builder.setFooter(TicketModuleConfig.TICKET_FOOTER.getID());
-                builder.setColor(Color.decode(Broccoli.ColorCode));
-
-                event.getGuild().getCategoryById(TicketModuleConfig.TICKET_CATEGORY.getID()).createTextChannel("ticket-" + event.getUser().getName()).onSuccess(channel -> {
-                    channel.sendMessageEmbeds(builder.build())
-                            .setComponents(ActionRow.of(Button.danger("close_ticket", "Ticket schließen"))).and(
-                                    event.reply("Ticket " + channel.getAsMention() + " ist geöffnet!").setEphemeral(true)
-                            ).and(channel.sendMessage(event.getUser().getAsMention())).submit();
-                }).queue();
-                break;
-
-            case "close_ticket":
-                if(!hasRole(event.getMember(), event.getGuild().getRoleById(TicketModuleConfig.TICKET_TEAMROLE.getID()))) {
-                    event.reply("Nur ein Teammitglied* kann das Ticket schließen!").setEphemeral(true).queue();
-                    break;
-                }
-                event.reply("Bist du sicher, dass du das Ticket schließen möchtest?")
-                        .setComponents(ActionRow.of(Button.danger("close_ticket_confirm", "Ticket schließen"))).setEphemeral(true).queue();
-                break;
-            case "close_ticket_confirm":
-                client.transcribe(event.getChannel().asTextChannel())
-                        .thenAccept(transcript -> {
-                            event.getGuild().getTextChannelById(TicketModuleConfig.TICKET_LOGGING_CHANNEL.getID()).sendFiles(transcript.toFileUpload()).onSuccess(message ->
-                                    event.getChannel().delete().submit()
-                            ).queue();
-                        })
-                        .exceptionally(throwable -> {
-                            return null;
-                        });
-                users.remove(event.getUser().getId());
-                break;
-            default:
-                break;
-        }
+    public void setColorcode(String colorcode) {
+        this.colorcode = colorcode;
     }
 
-    private static boolean hasRole(Member member, Role role) {
-        List<Role> memberRoles = member.getRoles();
-        return memberRoles.contains(role);
+    public void setPaneltitle(String paneltitle) {
+        this.paneltitle = paneltitle;
     }
 
+    public void setPaneldesc(String paneldesc) {
+        this.paneldesc = paneldesc;
+    }
+
+    public void setPanelchannel(String panelchannel) {
+        this.panelchannel = panelchannel;
+    }
+
+    public void setTicketcategory(String ticketcategory) {
+        this.ticketcategory = ticketcategory;
+    }
+
+    public void setTicketlog(String ticketlog) {
+        this.ticketlog = ticketlog;
+    }
+
+    public void setRoleids(List<String> roleid) {
+        this.roleids = roleid;
+    }
+
+    public String getServerid() {
+        return serverid;
+    }
+
+    public String getColorcode() {
+        return colorcode;
+    }
+
+    public String getPaneltitle() {
+        return paneltitle;
+    }
+
+    public String getPaneldesc() {
+        return paneldesc;
+    }
+
+    public String getPanelchannel() {
+        return panelchannel;
+    }
+
+    public String getTicketcategory() {
+        return ticketcategory;
+    }
+
+    public String getTicketlog() {
+        return ticketlog;
+    }
+
+    public List<String> getRoleids() {
+        return roleids;
+    }
 }

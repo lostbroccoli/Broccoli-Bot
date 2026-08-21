@@ -53,13 +53,13 @@ Retrieved 2026-02-22, License - CC BY-SA 4.0
         <dependency>
             <groupId>net.dv8tion</groupId>
             <artifactId>JDA</artifactId>
-            <version>6.3.1</version>
+            <version>6.5.0</version>
         </dependency>
 
         <dependency>
             <groupId>dev.omardiaa</groupId>
             <artifactId>discord-html-transcript-jda</artifactId>
-            <version>0.1.0-beta.1</version>
+            <version>0.1.0-beta.2</version>
         </dependency>
 
         <!-- Source: https://mvnrepository.com/artifact/com.mysql/mysql-connector-j -->
@@ -69,6 +69,13 @@ Retrieved 2026-02-22, License - CC BY-SA 4.0
             <version>9.6.0</version>
             <scope>compile</scope>
         </dependency>
+
+        <dependency>
+            <groupId>com.github.twitch4j</groupId>
+            <artifactId>twitch4j</artifactId>
+            <version>1.26.0</version> <!-- Schau am besten nach der aktuellsten Version -->
+        </dependency>
+
     </dependencies>
 
 </project>

@@ -10,6 +10,8 @@ import java.util.concurrent.*;
 
 public class TImedMessages {
 
+
+    private boolean firstStart = true;
     private AutoMessages autoMessages = new AutoMessages();
     ScheduledExecutorService scheduledExecutorService = Executors.newSingleThreadScheduledExecutor();
 
@@ -37,6 +39,7 @@ public class TImedMessages {
                     unit = TimeUnit.MINUTES;
                     break;
             }
+            delay = message.getDelay();
 
             scheduledExecutorService.scheduleAtFixedRate(new Runnable() {
                 @Override
@@ -44,6 +47,7 @@ public class TImedMessages {
                     if(message.getId() == null) {
                         return;
                     }
+                    if(firstStart) return;
                     Broccoli.getJda().getGuildById("1473415120179695923").getTextChannelById("1473625375459377236")
                             .sendMessageEmbeds(new EmbedBuilder()
                                     .setTitle("Nützliche Infos: #" + message.getId())
@@ -52,5 +56,6 @@ public class TImedMessages {
                 }
             }, 0, delay, unit);
         }
+        firstStart = false;
     }
 }
